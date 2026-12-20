@@ -1,0 +1,84 @@
+{
+  "segment": "flat_board_horizontal_rotation_02",
+  "elf_sha256": "d61d27bbdb48aef8e5c3ed727de8780118d2f70f508ad20bdd790180adf739bc",
+  "verified_flash_bytes": 151500,
+  "samples": 580,
+  "duration_s": 57.92683820000093,
+  "target_state": "running",
+  "stop_requested": true,
+  "all_pose_valid": true,
+  "any_fault": false,
+  "calibration_states": [
+    1
+  ],
+  "yaw_total_deg": {
+    "start": 78.1960220336914,
+    "end": 78.45738983154297,
+    "min": 77.79867553710938,
+    "max": 123.60368347167969,
+    "range": 45.80500793457031
+  },
+  "pitch_deg": {
+    "start": -0.08312247693538666,
+    "end": -0.10223428905010223,
+    "min": -0.31702715158462524,
+    "max": -0.05741867795586586,
+    "range": 0.2596084736287594
+  },
+  "roll_deg": {
+    "start": 0.3336052894592285,
+    "end": 0.35496601462364197,
+    "min": 0.06650478392839432,
+    "max": 0.6246370673179626,
+    "range": 0.5581322833895683
+  },
+  "gyro_x_rad_s": {
+    "start": -0.006429404020309448,
+    "end": -0.0021683459635823965,
+    "min": -0.051170509308576584,
+    "max": 0.042572762817144394,
+    "range": 0.09374327212572098
+  },
+  "gyro_y_rad_s": {
+    "start": -0.010096647776663303,
+    "end": -0.0079661188647151,
+    "min": -0.017553498968482018,
+    "max": 0.03251393139362335,
+    "range": 0.05006743036210537
+  },
+  "gyro_z_rad_s": {
+    "start": 0.0023835315369069576,
+    "end": 0.0002530026249587536,
+    "min": -0.5920340418815613,
+    "max": 0.5435378551483154,
+    "range": 1.1355718970298767
+  },
+  "rest_window_s": 5,
+  "rest_window_means": {
+    "yaw_total_deg": {
+      "before": 78.19175872802734,
+      "after": 78.45568603515625,
+      "difference": 0.26392730712890966
+    },
+    "pitch_deg": {
+      "before": -0.07326314851641655,
+      "after": -0.1227546763420105,
+      "difference": -0.04949152782559395
+    },
+    "roll_deg": {
+      "before": 0.31548179864883424,
+      "after": 0.349985249042511,
+      "difference": 0.03450345039367675
+    }
+  },
+  "yaw_derivative_vs_gyro_z_sign_agreement": 1.0,
+  "moving_intervals_over_5deg_s": 64,
+  "instruction": "Flat board; viewed from above, counterclockwise out, hold, clockwise back; user replied completed.",
+  "excluded_segment": "yaw_01 preserved locally, excluded at user restart request",
+  "all_calibration_loaded": true,
+  "all_offsets_unchanged": true,
+  "temperature_c": {
+    "min": 43.75,
+    "max": 44.125
+  }
+}

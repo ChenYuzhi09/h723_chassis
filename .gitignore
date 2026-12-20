@@ -1,0 +1,68 @@
+# 仅忽略可再生成的产物和本机状态；源码、共享配置及第三方库保留。
+# 忽略规则不影响已跟踪文件；需要归档的 tmp 历史证据须逐项审核后添加。
+
+# CMake / Ninja / CLion 构建目录
+/build/
+/CubeMX/build/
+/cmake-build-*/
+/CubeMX/cmake-build-*/
+/CMakeUserPresets.json
+/CubeMX/CMakeUserPresets.json
+
+# Keil：保留 .uvprojx、.uvoptx、启动文件及 DebugConfig 配置
+/MDK-ARM/Objects/
+/MDK-ARM/Listings/
+/MDK-ARM/*.uvguix.*
+/MDK-ARM/*.dep
+/MDK-ARM/*.log
+/MDK-ARM/JLinkLog.txt
+/MDK-ARM/JLinkSettings.ini
+/MDK-ARM/EventRecorderStub.scvd
+
+# Ozone 个人会话；共享 .jdebug 脚本保留
+/tools/ozone/*.user
+
+# 本地验证产物、原始采集数据和备份；已跟踪的历史证据继续管理
+/tmp/
+
+# JetBrains / CLion 个人状态；共享项目、模块和代码样式配置保留
+/.idea/.name
+/.idea/workspace.xml
+/.idea/tasks.xml
+/.idea/usage.statistics.xml
+/.idea/shelf/
+/.idea/httpRequests/
+/.idea/queries/
+/.idea/dataSources/
+/.idea/dataSources.local.xml
+
+# VS Code：共享 settings、tasks、launch 配置保留
+/.vscode/*.local.json
+/.vscode/*.log
+/.history/
+/.cache/
+
+# Python 缓存与本地虚拟环境
+__pycache__/
+*.pyc
+*.pyo
+/.venv/
+/venv/
+/.pytest_cache/
+/.mypy_cache/
+/.ruff_cache/
+
+# 编辑器备份和操作系统缓存
+*.bak
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# EmberProbe local operation records
+/.emberprobe-cubemx-audit/
+
+# CLion state when opening CubeMX/CMakeLists.txt directly
+/CubeMX/.idea/

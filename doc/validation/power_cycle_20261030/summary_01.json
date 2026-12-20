@@ -1,0 +1,50 @@
+{
+  "elf_sha256": "d61d27bbdb48aef8e5c3ed727de8780118d2f70f508ad20bdd790180adf739bc",
+  "verified_flash_bytes": 151500,
+  "samples": 61,
+  "duration_s": 60.023060599996825,
+  "target_state": "running",
+  "all_valid": false,
+  "any_fault": false,
+  "calibration_states": [
+    1
+  ],
+  "power_cycle": "User confirmed physical power cycle; capture starts after reconnection and image verification",
+  "all_pose_valid": true,
+  "all_calibration_loaded": true,
+  "data_valid_false_samples": 4,
+  "saved_offsets_match_before_power_cycle": true,
+  "observed_offsets_rad_s": [
+    -0.0020927118603140116,
+    0.0015745324781164527,
+    -0.004514060448855162
+  ],
+  "temperature_c": {
+    "start": 40.0,
+    "end": 40.0,
+    "min": 39.75,
+    "max": 40.0,
+    "change": 0.0
+  },
+  "yaw_deg": {
+    "start": -0.009019236080348492,
+    "end": 0.06071787327528,
+    "min": -0.01439603604376316,
+    "max": 0.06838363409042358,
+    "change": 0.06973710935562849
+  },
+  "pitch_deg": {
+    "start": -0.462462842464447,
+    "end": -0.29070523381233215,
+    "min": -0.47369620203971863,
+    "max": -0.28298136591911316,
+    "change": 0.17175760865211487
+  },
+  "roll_deg": {
+    "start": 0.39495649933815,
+    "end": 0.3883173167705536,
+    "min": 0.35847780108451843,
+    "max": 0.4371134340763092,
+    "change": -0.0066391825675964355
+  }
+}

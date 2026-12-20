@@ -1,0 +1,170 @@
+// MC02 IMU capture. Open this file in Ozone 3.50b or later.
+// Opening the project does not connect, download or run the target.
+
+void OnProjectLoad(void)
+{
+    Project.SetDevice("STM32H723VG");
+    Project.SetHostIF("USB", "");
+    Project.SetTargetIF("SWD");
+    Project.SetTIFSpeed("1 MHz");
+    Project.SetOSPlugin("$(PluginDir)/OS/FreeRTOSPlugin_Cortex-M.js");
+    // Rebuild the preset expression lists on each load, without restoring duplicates.
+    Project.DisableSessionSave(DISABLE_SAVE_EXPRESSIONS);
+
+    // Use the canonical CMake Debug output (also used by the CLion Debug profile).
+    // CMake preset alternative: ../../CubeMX/build/Debug/dm_mc02.elf
+    // Keil alternative:         ../../build/keil/h723_framework.axf
+    File.Open("$(ProjectDir)/../../CubeMX/build/Debug/dm_mc02.elf");
+    Debug.SetConnectMode(CM_DOWNLOAD_RESET);
+
+    Edit.SysVar(VAR_HSS_SPEED, 100);
+    // Ozone application preference: reserve 64 MiB of sampling history.
+    Edit.Preference(PREF_DATA_SAMPLING_DATA_LIMIT, 65536);
+}
+
+void AfterProjectLoad(void)
+{
+    Window.Show("Watched Data");
+    Window.Show("Data Sampling");
+
+    Window.Add("Watched Data", "ins_calibration_info.state");
+    Window.Add("Watched Data", "ins_calibration_info.accepted_windows");
+    Window.Add("Watched Data", "ins_calibration_info.total_samples");
+    Window.Add("Watched Data", "ins_calibration_info.request");
+    Window.Add("Watched Data", "ins_calibration_info.saved");
+    Edit.RefreshRate("ins_calibration_info.state", 2);
+    Edit.RefreshRate("ins_calibration_info.accepted_windows", 2);
+    Edit.RefreshRate("ins_calibration_info.total_samples", 2);
+    Edit.RefreshRate("ins_calibration_info.request", 2);
+    Edit.RefreshRate("ins_calibration_info.saved", 2);
+
+    Window.Add("Watched Data", "bmi088_info.init_status");
+    Window.Add("Watched Data", "bmi088_info.offsets_init");
+    Window.Add("Watched Data", "ins_calibration_info.gyro_std_rad_s[0]");
+    Window.Add("Watched Data", "ins_calibration_info.gyro_std_rad_s[1]");
+    Window.Add("Watched Data", "ins_calibration_info.gyro_std_rad_s[2]");
+    Window.Add("Watched Data", "ins_info.valid");
+    Window.Add("Watched Data", "quaternion_info.fault");
+    Window.Add("Watched Data", "quaternion_info.quaternion_ekf.mat_status");
+    Edit.RefreshRate("bmi088_info.init_status", 2);
+    Edit.RefreshRate("bmi088_info.offsets_init", 2);
+    Edit.RefreshRate("ins_calibration_info.gyro_std_rad_s[0]", 2);
+    Edit.RefreshRate("ins_calibration_info.gyro_std_rad_s[1]", 2);
+    Edit.RefreshRate("ins_calibration_info.gyro_std_rad_s[2]", 2);
+    Edit.RefreshRate("ins_info.valid", 2);
+    Edit.RefreshRate("quaternion_info.fault", 2);
+    Edit.RefreshRate("quaternion_info.quaternion_ekf.mat_status", 2);
+
+    Window.Add("Data Sampling", "ins_info.control.angle_deg.pitch");
+    Window.Add("Data Sampling", "ins_info.control.angle_deg.roll");
+    Window.Add("Data Sampling", "ins_info.control.angle_deg.yaw_total");
+    Window.Add("Data Sampling", "bmi088_info.temperature");
+    Window.Add("Data Sampling", "bmi088_info.gyro[0]");
+    Window.Add("Data Sampling", "bmi088_info.gyro[1]");
+    Window.Add("Data Sampling", "bmi088_info.gyro[2]");
+    Window.Add("Data Sampling", "bmi088_info.accel[0]");
+    Window.Add("Data Sampling", "bmi088_info.accel[1]");
+    Window.Add("Data Sampling", "bmi088_info.accel[2]");
+    Window.Add("Data Sampling", "bmi088_info.offsets_gyro_x");
+    Window.Add("Data Sampling", "bmi088_info.offsets_gyro_y");
+    Window.Add("Data Sampling", "bmi088_info.offsets_gyro_z");
+    Window.Add("Data Sampling", "quaternion_info.deviate[0]");
+    Window.Add("Data Sampling", "quaternion_info.deviate[1]");
+    Window.Add("Data Sampling", "imu_temp_pid.output");
+    Window.Add("Data Sampling", "ins_info.valid");
+    Window.Add("Data Sampling", "quaternion_info.fault");
+    Window.Add("Data Sampling", "bmi088_info.init_status");
+    Window.Add("Data Sampling", "bmi088_info.offsets_init");
+    Window.Add("Data Sampling", "ins_calibration_info.total_samples");
+    Window.Add("Data Sampling", "ins_calibration_info.state");
+    Window.Add("Data Sampling", "ins_calibration_info.saved");
+
+    Util.Log("MC02 IMU: 100 Hz capture configured. Start debugging explicitly when the board is connected.");
+    Util.Log("Export: Script.Exec(\"ImuExportCsv\");  Stop sampling only: Script.Exec(\"ImuStopCapture\");");
+    Util.Log("Stopped and still board only: Script.Exec(\"ImuCalibrate\"); success includes Flash save.");
+}
+
+// Explicit user action only; loading this project never starts calibration.
+void ImuCalibrate(void)
+{
+    int Address;
+    int State;
+    Address = Elf.GetExprValue("&ins_calibration_info.request");
+    State = Elf.GetExprValue("ins_calibration_info.state");
+    if (Address <= 0 || State < 0)
+    {
+        Util.Log("IMU: target/symbol unavailable. Check the connected firmware file.");
+        return;
+    }
+    if (State == 0 || State == 6)
+    {
+        Util.Log("IMU: competition firmware rejects calibration requests.");
+        return;
+    }
+    if (State == 2 || State == 3)
+    {
+        Util.Log("IMU: calibration is already in progress.");
+        return;
+    }
+    if (Target.WriteU8(Address, 1) != 0)
+    {
+        Util.Log("IMU: request write failed.");
+        return;
+    }
+    Util.Log("IMU: request written. Keep board still and CPU running; wait for state=4 and saved=true.");
+}
+
+// These actions control background sampling only; they never halt or reset the MCU.
+void ImuStartCapture(void)
+{
+    Edit.SysVar(VAR_HSS_SPEED, 100);
+    Util.Log("IMU sampling enabled at 100 Hz. Existing history is retained.");
+}
+
+void ImuStopCapture(void)
+{
+    Edit.SysVar(VAR_HSS_SPEED, 0);
+    Util.Log("IMU sampling stopped. Target execution is unchanged.");
+}
+
+void ImuExportCsv(void)
+{
+    int Result;
+    ImuStopCapture();
+    Window.WaitForUpdateComplete(3000);
+    Result = Export.DataGraphs("$(ProjectDir)/../../tmp/imu_$(Date)_$(Time).csv");
+    if (Result < 0)
+    {
+        Util.Log("CSV export failed. Check sampling data and the tmp directory.");
+    }
+    else
+    {
+        Util.Log("CSV saved under tmp/imu_<YYMMDD>_<HHMMSS>.csv. Sampling remains stopped.");
+    }
+}
+
+// Bare-metal image starts at 0x08000000. Do not use the ELF C-runtime entry as PC.
+void _SetupResetVector(void)
+{
+    unsigned int SP;
+    unsigned int PC;
+    SP = Target.ReadU32(0x08000000);
+    PC = Target.ReadU32(0x08000004);
+    if (SP == 0 || SP == 0xFFFFFFFF || PC == 0xFFFFFFFF || (PC & 1) == 0)
+    {
+        Util.Error("Invalid MC02 reset vector. Check the selected firmware file.", 1);
+        return;
+    }
+    Target.SetReg("SP", SP);
+    Target.SetReg("PC", PC);
+}
+
+void AfterTargetDownload(void)
+{
+    _SetupResetVector();
+}
+
+void AfterTargetReset(void)
+{
+    _SetupResetVector();
+}

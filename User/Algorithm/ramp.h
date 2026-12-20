@@ -1,0 +1,61 @@
+/* USER CODE BEGIN Header */
+/**
+  ******************************************************************************
+  * @file           : ramp.c
+  * @brief          : ramp functions 
+  * @author         : Yan Yuanbin
+  * @date           : 2023/04/27
+  * @version        : v1.0
+  ******************************************************************************
+  * @attention      : To be perfected
+  ******************************************************************************
+  */
+/* USER CODE END Header */
+
+/* Define to prevent recursive inclusion -------------------------------------*/
+#ifndef RAMP_H
+#define RAMP_H
+
+/* Includes ------------------------------------------------------------------*/
+#include "stdint.h"
+#include "stdbool.h"
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+/* Exported types ------------------------------------------------------------*/
+/**
+ * @brief typedef structure that contains the information  for the first order lowpass filter.
+ */
+typedef struct
+{
+    bool     init;        /*!< init flag */
+    float   *filter_buff; /*!< pointer to the floating-point array of filter buff */
+    uint16_t length;      /*!< the length of filter buff */
+    float    input;       /*!< input value */
+    float    sum;         /*!< sum value */
+    float    output;      /*!< output value */
+} MovingAverageInfo;
+
+/* Exported functions prototypes ---------------------------------------------*/
+/**
+  * @brief Calculate the floating-point ramp filter.
+  */
+extern float f_ramp_calc(float input, float target, float ramp);
+/**
+  * @brief Initializes the moving average filter according to the specified parameters in the
+  *         MovingAverageInfo.
+  */
+extern void moving_average_init(MovingAverageInfo *ma, uint16_t length);
+/**
+  * @brief update the floating-point moving average filter.
+  */
+extern float moving_average_update(MovingAverageInfo *ma, float input);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif //RAMP_H

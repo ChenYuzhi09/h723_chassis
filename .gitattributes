@@ -1,0 +1,9 @@
+# 文本文件工作区使用 CRLF，Git 仓库保存 LF；提交和检出时自动转换
+* text=auto eol=crlf
+# CMake 文本即使原来含异常 CR，也按文本归一化
+*.txt text
+# Unix shell 脚本需要 LF
+*.sh text eol=lf
+*.pdf binary
+*.a binary
+*.lib binary

@@ -1,0 +1,49 @@
+---
+Language: Cpp
+BasedOnStyle: LLVM
+
+# 缩进、行宽与换行
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+ColumnLimit: 0
+IndentCaseLabels: false
+IndentPPDirectives: None
+IndentExternBlock: NoIndent
+LineEnding: CRLF
+InsertNewlineAtEOF: true
+
+# Allman 花括号；自动补括号后仍须人工审查
+BreakBeforeBraces: Allman
+InsertBraces: true
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLambdasOnASingleLine: None
+AllowShortLoopsOnASingleLine: false
+
+# 指针与空格：Type *name
+PointerAlignment: Right
+DerivePointerAlignment: false
+SpaceBeforeParens: ControlStatements
+SpaceAfterCStyleCast: true
+SpacesBeforeTrailingComments: 1
+Cpp11BracedListStyle: false
+
+# 对齐、注释与 include 分组
+AlignAfterOpenBracket: Align
+AlignConsecutiveDeclarations: true
+AlignConsecutiveAssignments: true
+AlignConsecutiveMacros: Consecutive
+AlignTrailingComments:
+  Kind: Always
+BreakBeforeBinaryOperators: NonAssignment
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+ReflowComments: false
+SortIncludes: Never
+IncludeBlocks: Preserve
+...

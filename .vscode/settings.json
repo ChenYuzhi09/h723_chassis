@@ -1,0 +1,11 @@
+{
+    "cmake.sourceDirectory": "D:/20504/Downloads/rmcod2027_-infantry_-omni-wheel-dev_js/h723_chassis/CubeMX",
+    "cmake.cmakePath": "C:/Users/20504/AppData/Local/stm32cube/bundles/cmake/4.4.0+st.1/bin/cmake.exe",
+    "cmake.useCMakePresets": "always",
+    "cmake.preferredGenerators": [
+        "Ninja"
+    ],
+    "cmake.environment": {
+        "PATH": "C:/Users/20504/AppData/Local/stm32cube/bundles/cmake/4.4.0+st.1/bin;C:/Users/20504/AppData/Local/stm32cube/bundles/ninja/1.13.2+st.1/bin;D:/CODSoftware/evns/gcc-arm-none-eabi-10.3-2021.10/bin;${env:PATH}"
+    }
+}

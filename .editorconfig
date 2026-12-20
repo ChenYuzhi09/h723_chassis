@@ -1,0 +1,14 @@
+root = true
+
+# 工作区 UTF-8（无 BOM）、CRLF；Git 自动归一化为 LF。Keil 编码需单独设为 UTF-8 without signature
+[*]
+charset = utf-8
+end_of_line = crlf
+
+[*.{c,h,cpp,hpp}]
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+
+[*.sh]
+end_of_line = lf

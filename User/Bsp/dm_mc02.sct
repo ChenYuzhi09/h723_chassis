@@ -1,0 +1,20 @@
+; dm_mc02.sct：Keil（armlink）用的链接脚本，内存布局与 GCC 的 dm_mc02.ld 一致，两份要一起改：
+;   - 应用 FLASH 0x08000000，768 KB；末尾两个 128 KB 扇区保留 IMU 参数
+;   - 普通变量、栈、堆在 DTCM 0x20000000，128 KB（栈 0x4000、堆 0x2000 在 MDK-ARM/startup_stm32h723xx.s 里设）
+;   - DMA 缓冲区（.dma_buf，代码里用 DMA_BUFFER）在 AXI SRAM 0x24000000，上电不清零：
+;     DMA1/DMA2 访问不到 DTCM；main.c 的 MPU_Config() 把这块设成不缓存
+
+LR_FLASH 0x08000000 0x000C0000 {
+  ER_FLASH 0x08000000 0x000C0000 {
+    *.o (RESET, +First)
+    *(InRoot$$Sections)
+    .ANY (+RO)
+    .ANY (+XO)
+  }
+  RW_DTCM 0x20000000 0x00020000 {
+    .ANY (+RW +ZI)
+  }
+  RW_DMA_BUF 0x24000000 UNINIT 0x00050000 {
+    *(.dma_buf)
+  }
+}
