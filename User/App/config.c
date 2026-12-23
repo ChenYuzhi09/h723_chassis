@@ -17,9 +17,11 @@ const YawPidDefaults yaw_pid_defaults = {
         .rate  = { .kp = 1.05f, .ki = 0.0f, .limit_integral = 1000.0f, .limit_output = 2.0f },
     },
     .vision = {
-        /* 2026-12-19 视觉分支同步：notch 生效、角度环 kp=0.16、速度环 kp=1.05。 */
-        .angle = { .kp = 0.16f, .ki = 0.001f, .limit_integral = 500.0f, .limit_output = 100.0f },
-        .rate  = { .kp = 1.05f, .ki = 0.0f, .limit_integral = 1000.0f, .limit_output = 2.0f },
+        .angle = { .kp = 0.40f, .kd = 0.0f, .limit_output = 100.0f },
+        /* 2026-12-18 视觉换向速度跟随试调：先提高内环比例增益，外环和力矩限幅保持。 */
+        /* 2026-12-23 按同步规格保持速度环 Ki=0，动态滞后由主机速度前馈补偿。 */
+        .rate = { .kp = 1.40f, .ki = 0.0f, .limit_integral = 4.0f, .limit_output = 3.0f },
+
     },
 };
 
@@ -31,11 +33,11 @@ const YawPidDefaults yaw_pid_defaults = {
  * chassis_heading_param.limit_output
  */
 const PidParameter chassis_heading_defaults = {
-    .kp = 5.0f,
-    .ki = 0.1f,
+    .kp             = 5.0f,
+    .ki             = 0.1f,
     .limit_integral = 0.6f, /* 角差积分上限，单位 rad·s。 */
-    .limit_output = 3.0f,
-    .kd = 0.15f,
+    .limit_output   = 3.0f,
+    .kd             = 0.15f,
 };
 
 /* 四个底盘轮共用速度环默认参数，运行时各轮独立。顺序为左后、左前、右前、右后。
@@ -45,19 +47,19 @@ const PidParameter chassis_heading_defaults = {
  * chassis.wheel_pid[3].param
  */
 const PidParameter chassis_wheel_pid_defaults = {
-    .kp = 13.0f,
-    .ki = 0.1f,
+    .kp             = 13.0f,
+    .ki             = 0.1f,
     .limit_integral = 4000.0f,
-    .limit_output = 8000.0f,
+    .limit_output   = 8000.0f,
 };
 
 /* IMU 温控。积分增益按 5 ms 更新周期设置。
  * imu_temp_pid.param
  */
 const PidParameter imu_temp_pid_defaults = {
-    .kp = 300.0f,
-    .ki = 0.02f,
-    .kd = 0.5f,
+    .kp             = 300.0f,
+    .ki             = 0.02f,
+    .kd             = 0.5f,
     .limit_integral = 10000.0f, /* 最大积分项 200 PWM 计数。 */
-    .limit_output = 2000.0f,
+    .limit_output   = 2000.0f,
 };
