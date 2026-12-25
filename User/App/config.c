@@ -18,8 +18,8 @@ const YawPidDefaults yaw_pid_defaults = {
         .rate  = { .kp = 1.40f, .ki = 0.0f, .limit_integral = 0.0f, .limit_output = 2.5f },
     },
     .vision = {
-        /* 2026-12-25 实车 sysid ζ=0.362、超调 20.4%、3.2Hz 谐振峰：外环 kp 略降并用 kd 补速度阻尼。 */
-        .angle = { .kp = 0.35f, .ki = 0.0f, .kd = 3.0f, .limit_integral = 400.0f, .limit_output = 100.0f },
+        /* 2026-12-25 外环 kd 置 0：不对 100 Hz 阶梯目标求误差微分，阻尼改由 feedforward.gyro_damp_gain 对陀螺直接反馈。 */
+        .angle = { .kp = 0.35f, .ki = 0.0f, .kd = 0.0f, .limit_integral = 400.0f, .limit_output = 100.0f },
         /* 2026-12-25 速度环 Ki 保持 0，提高内环 Kp 与力矩上限以增加阻尼、压低超调和摩擦掉速。 */
         .rate = { .kp = 2.50f, .ki = 0.0f, .limit_integral = 0.0f, .limit_output = 3.5f },
     },

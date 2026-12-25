@@ -284,9 +284,42 @@ static void test_coulomb_friction_feedforward(void)
     assert(yaw_control.output.breakaway_nm == 0.0f);
 }
 
+/* 2026-12-25 验证视觉速度阻尼直接作用在陀螺测量值上（DOM）：100 Hz 阶梯目标跳变不产生 kd 微分尖峰。 */
+static void test_gyro_damping_on_measurement(void)
+{
+    yaw_control_init();
+    yaw_control.rate_notch.enabled = false;
+    yaw_control.feedforward.breakaway_pos_nm = 0.0f;
+    yaw_control.feedforward.breakaway_neg_nm = 0.0f;
+    assert(yaw_control.vision.angle.param.kd == 0.0f); /* PID 内部误差微分必须为 0。 */
+    assert(fabsf(yaw_control.feedforward.gyro_damp_gain - 0.15f) < 0.0001f);
+
+    YawInput input = {
+        .enabled = true, .vision = true, .received = true, .last_update_ms = 100U,
+        .target_deg = 10.0f, .angle_deg = 0.0f, .gyro_rad_s = 0.0f, .joint_rate_rad_s = NAN,
+    };
+    yaw_control_update(&input, true, yaw_input_state_select(&input, 100U));
+    const float rate_before_step = yaw_control.target.rate_rad_s;
+
+    /* 下一拍目标角阶梯跳变 +2°，陀螺未动：速度环目标只按外环 Kp 线性变化，无 kd 尖峰。 */
+    input.target_deg = 12.0f;
+    yaw_control_update(&input, true, yaw_input_state_select(&input, 101U));
+    const float expected_step = yaw_control.vision.angle.param.kp * 2.0f;
+    assert(fabsf((yaw_control.target.rate_rad_s - rate_before_step) - expected_step) < 0.001f);
+
+    /* 目标不动、陀螺以 +0.5 rad/s 转动：陀螺阻尼从速度目标中减去 gyro_damp_gain * gyro。 */
+    input.target_deg = 10.0f;
+    yaw_control_update(&input, true, yaw_input_state_select(&input, 102U));
+    const float rate_at_rest = yaw_control.target.rate_rad_s;
+    input.gyro_rad_s = 0.5f;
+    yaw_control_update(&input, true, yaw_input_state_select(&input, 103U));
+    assert(fabsf(yaw_control.target.rate_rad_s - (rate_at_rest - 0.15f * 0.5f)) < 0.001f);
+}
+
 int main(void)
 {
     test_rate_notch();
+    test_gyro_damping_on_measurement();
     test_coulomb_friction_feedforward();
     test_debug_limits();
     test_debug_inertia_feedforward();
@@ -297,6 +330,7 @@ int main(void)
     yaw_control.rate_notch.enabled = false;
     yaw_control.feedforward.breakaway_pos_nm = 0.0f;
     yaw_control.feedforward.breakaway_neg_nm = 0.0f;
+    yaw_control.feedforward.gyro_damp_gain = 0.0f;
     /* 固定测试用积分增益和限幅，实车默认值可独立调节。 */
     yaw_control.manual.angle.param.ki = 0.001f;
     yaw_control.manual.angle.param.limit_integral = 100.0f;

@@ -105,6 +105,8 @@ typedef struct
         float inertia_kg_m2; /* 手动与视觉共用的等效惯量，kg·m²。 */
         float breakaway_pos_nm; /* 正向库仑/起步摩擦补偿幅值，N·m，默认 +0.173。 */
         float breakaway_neg_nm; /* 反向库仑/起步摩擦补偿幅值，N·m（带符号），默认 -0.134。 */
+        float breakaway_full_rate_rad_s; /* 摩擦补偿满额请求的目标角速度阈值 rad/s，默认 0.075（零速淡出带宽）。 */
+        float gyro_damp_gain; /* 视觉陀螺速度阻尼增益（速度目标 rad/s 每 rad/s 陀螺），默认 0.15；不对误差求导。 */
     } feedforward;
     struct
     {

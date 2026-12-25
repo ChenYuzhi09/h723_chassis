@@ -64,6 +64,8 @@ void yaw_control_init(void)
             .inertia_kg_m2 = YAW_INERTIA_FF_DEFAULT_KG_M2,
             .breakaway_pos_nm = YAW_BREAKAWAY_POSITIVE_NM,
             .breakaway_neg_nm = YAW_BREAKAWAY_NEGATIVE_NM,
+            .breakaway_full_rate_rad_s = YAW_BREAKAWAY_FULL_REQUEST_RAD_S,
+            .gyro_damp_gain = 0.15f,
         },
     };
     yaw_rate_notch_config(&yaw_control.rate_notch);
@@ -118,8 +120,12 @@ float yaw_control_update(const YawInput *input, bool enabled, YawInputState stat
     {
         const float limit_rad_s = loops->angle.param.limit_output;
         const float rate_gain = input->vision ? yaw_control.feedforward.vision_rate_gain : 1.0f;
+        /* 2026-12-25 视觉速度阻尼直接乘陀螺测量值（Derivative-on-Measurement），不对目标误差差分，
+         * 避免上位机 100 Hz 阶梯目标在每 10 ms 更新时打出单拍 kd 尖峰。 */
+        const float gyro_damp = input->vision && isfinite(input->gyro_rad_s) ?
+            yaw_control.feedforward.gyro_damp_gain * input->gyro_rad_s : 0.0f;
         yaw_control.target.reference_rate_rad_s = rate_gain * input->target_rate_rad_s;
-        speed = clamp_float(speed + yaw_control.target.reference_rate_rad_s, -limit_rad_s, limit_rad_s);
+        speed = clamp_float(speed - gyro_damp + yaw_control.target.reference_rate_rad_s, -limit_rad_s, limit_rad_s);
         yaw_control.output.accel_ff_nm = yaw_control.feedforward.inertia_kg_m2 * input->target_accel_rad_s2;
     }
     yaw_control.target.rate_rad_s = speed;
@@ -131,7 +137,10 @@ float yaw_control_update(const YawInput *input, bool enabled, YawInputState stat
      * 仅在换向减速（关节仍反向运动）时淡出，避免与摩擦助刹抢力矩；补偿不再受陷波输出符号门控。 */
     if (feedforward_available && isfinite(input->joint_rate_rad_s) && speed != 0.0f)
     {
-        const float request = clamp_float(fabsf(speed) / YAW_BREAKAWAY_FULL_REQUEST_RAD_S, 0.0f, 1.0f);
+        const float full_rate = (isfinite(yaw_control.feedforward.breakaway_full_rate_rad_s) &&
+                                 yaw_control.feedforward.breakaway_full_rate_rad_s > 0.001f) ?
+            yaw_control.feedforward.breakaway_full_rate_rad_s : YAW_BREAKAWAY_FULL_REQUEST_RAD_S;
+        const float request = clamp_float(fabsf(speed) / full_rate, 0.0f, 1.0f);
         float assist_brake_fade = 1.0f;
         if (input->joint_rate_rad_s * speed < 0.0f)
         {
