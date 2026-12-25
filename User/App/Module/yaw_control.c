@@ -62,6 +62,8 @@ void yaw_control_init(void)
         .feedforward = {
             .vision_rate_gain = 1.0f,
             .inertia_kg_m2 = YAW_INERTIA_FF_DEFAULT_KG_M2,
+            .breakaway_pos_nm = YAW_BREAKAWAY_POSITIVE_NM,
+            .breakaway_neg_nm = YAW_BREAKAWAY_NEGATIVE_NM,
         },
     };
     yaw_rate_notch_config(&yaw_control.rate_notch);
@@ -124,13 +126,20 @@ float yaw_control_update(const YawInput *input, bool enabled, YawInputState stat
     float torque = pid_calculate(&loops->rate, speed, yaw_control.measure.rate_rad_s);
     torque = yaw_rate_notch_update(&yaw_control.rate_notch, torque);
     yaw_control.output.pid_nm = torque;
-    if (feedforward_available && speed * torque > 0.0f && isfinite(input->joint_rate_rad_s))
+    /* 2026-12-25 库仑摩擦在全部运动速度下都存在，旧逻辑在关节速度 0.06 rad/s 以上撤掉补偿，
+     * 导致纯 P 速度环留下约 0.12 rad/s 的稳态掉速与换向死区。现按速度目标方向全程补偿，
+     * 仅在换向减速（关节仍反向运动）时淡出，避免与摩擦助刹抢力矩；补偿不再受陷波输出符号门控。 */
+    if (feedforward_available && isfinite(input->joint_rate_rad_s) && speed != 0.0f)
     {
         const float request = clamp_float(fabsf(speed) / YAW_BREAKAWAY_FULL_REQUEST_RAD_S, 0.0f, 1.0f);
-        const float still = clamp_float((YAW_BREAKAWAY_EXIT_RAD_S - fabsf(input->joint_rate_rad_s)) /
-                                           (YAW_BREAKAWAY_EXIT_RAD_S - YAW_BREAKAWAY_STILL_RAD_S), 0.0f, 1.0f);
-        const float breakaway_nm = speed > 0.0f ? YAW_BREAKAWAY_POSITIVE_NM : YAW_BREAKAWAY_NEGATIVE_NM;
-        yaw_control.output.breakaway_nm = request * still * breakaway_nm;
+        float assist_brake_fade = 1.0f;
+        if (input->joint_rate_rad_s * speed < 0.0f)
+        {
+            assist_brake_fade = clamp_float(1.0f - fabsf(input->joint_rate_rad_s) / YAW_BREAKAWAY_EXIT_RAD_S, 0.0f, 1.0f);
+        }
+        const float coulomb_nm = speed > 0.0f ? yaw_control.feedforward.breakaway_pos_nm :
+                                                yaw_control.feedforward.breakaway_neg_nm;
+        yaw_control.output.breakaway_nm = request * assist_brake_fade * coulomb_nm;
     }
     const float limit_nm = loops->rate.param.limit_output;
     yaw_control.output.torque_nm = clamp_float(torque + yaw_control.output.accel_ff_nm + yaw_control.output.breakaway_nm,

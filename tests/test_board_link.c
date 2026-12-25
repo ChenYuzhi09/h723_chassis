@@ -181,6 +181,8 @@ static void expect_yaw_torque(float expected)
     YawRelock relock = { 0 };
     yaw_control_init();
     yaw_control.rate_notch.enabled = false; /* 板间链路用例核对默认 PID 增益力矩，陷波由 yaw_tests 覆盖。 */
+    yaw_control.feedforward.breakaway_pos_nm = 0.0f;
+    yaw_control.feedforward.breakaway_neg_nm = 0.0f; /* 库仑摩擦补偿由 yaw_tests 专项覆盖。 */
     dm_yaw_motor.data.velocity = 0.1f;
     const YawMotorOutput yaw = yaw_motor_output_update(&remote, selected, &relock);
     assert(fabsf(yaw.torque_nm - expected) < 0.001f);

@@ -158,6 +158,8 @@ static void test_manual_speed_feedforward(void)
 {
     yaw_control_init();
     yaw_control.rate_notch.enabled = false;
+    yaw_control.feedforward.breakaway_pos_nm = 0.0f;
+    yaw_control.feedforward.breakaway_neg_nm = 0.0f; /* 纯速度前馈核对关闭摩擦补偿。 */
     /* 用固定速度环参数验证纯比例和限幅，实车调参由 config.c 提供。 */
     yaw_control.manual.rate.param.ki = 0.0f;
     yaw_control.manual.rate.param.limit_output = 2.0f;
@@ -240,9 +242,52 @@ static void test_rate_notch(void)
 }
 
 /* 2026-11-21 验证 Yaw 双环回绕、阻尼、限幅、失能清积分和反馈超时。 */
+/* 2026-12-25 验证库仑/起步摩擦补偿在静止起步与同向运动中全额叠加，反向换向减速时淡出。 */
+static void test_coulomb_friction_feedforward(void)
+{
+    yaw_control_init();
+    yaw_control.rate_notch.enabled = false;
+    yaw_control.manual.angle.param.kp = 0.0f;
+    yaw_control.manual.angle.param.ki = 0.0f;
+    yaw_control.manual.rate.param.kp = 1.0f;
+    yaw_control.manual.rate.param.ki = 0.0f;
+    yaw_control.manual.rate.param.limit_output = 3.0f;
+    YawInput input = { .enabled = true, .received = true, .last_update_ms = 100U, .joint_rate_rad_s = 0.0f };
+
+    /* 正向满速参考（0.5 rad/s）：速度环 PID 力矩 + 正向摩擦补偿 0.173 N·m。 */
+    input.target_rate_rad_s = 0.5f;
+    float torque = yaw_control_update(&input, true, yaw_input_state_select(&input, 100U));
+    assert(yaw_control.output.breakaway_nm > 0.16f && yaw_control.output.breakaway_nm < 0.18f);
+    assert(fabsf(torque - (yaw_control.output.pid_nm + yaw_control.output.breakaway_nm)) < 0.0001f);
+
+    /* 运动中（关节速度 0.5 rad/s，高于旧逻辑 0.06 退出阈值）摩擦补偿依然保留。 */
+    input.joint_rate_rad_s = 0.5f;
+    torque = yaw_control_update(&input, true, yaw_input_state_select(&input, 101U));
+    assert(fabsf(yaw_control.output.breakaway_nm - 0.173f) < 0.0001f);
+    assert(fabsf(torque - (yaw_control.output.pid_nm + 0.173f)) < 0.0001f);
+
+    /* 反向目标在静止时补偿 -0.134 N·m。 */
+    input.target_rate_rad_s = -0.5f;
+    input.joint_rate_rad_s = 0.0f;
+    yaw_control_update(&input, true, yaw_input_state_select(&input, 102U));
+    assert(fabsf(yaw_control.output.breakaway_nm + 0.134f) < 0.0001f);
+
+    /* 换向减速（关节仍正向 0.5 rad/s 但目标反向）时摩擦助刹，不叠加反向补偿。 */
+    input.joint_rate_rad_s = 0.5f;
+    yaw_control_update(&input, true, yaw_input_state_select(&input, 103U));
+    assert(yaw_control.output.breakaway_nm == 0.0f);
+
+    /* 零目标速度不产生摩擦抖动。 */
+    input.target_rate_rad_s = 0.0f;
+    input.joint_rate_rad_s = 0.0f;
+    yaw_control_update(&input, true, yaw_input_state_select(&input, 104U));
+    assert(yaw_control.output.breakaway_nm == 0.0f);
+}
+
 int main(void)
 {
     test_rate_notch();
+    test_coulomb_friction_feedforward();
     test_debug_limits();
     test_debug_inertia_feedforward();
     test_debug_follow();
@@ -250,6 +295,8 @@ int main(void)
     test_manual_speed_feedforward();
     yaw_control_init();
     yaw_control.rate_notch.enabled = false;
+    yaw_control.feedforward.breakaway_pos_nm = 0.0f;
+    yaw_control.feedforward.breakaway_neg_nm = 0.0f;
     /* 固定测试用积分增益和限幅，实车默认值可独立调节。 */
     yaw_control.manual.angle.param.ki = 0.001f;
     yaw_control.manual.angle.param.limit_integral = 100.0f;

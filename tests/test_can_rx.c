@@ -71,6 +71,8 @@ static void test_vision_reference(void)
     yaw_control.vision.angle.param.limit_output = 2.0f;
     yaw_control.vision.rate.param = (PidParameter) { .kp = 1.0f, .limit_output = 3.0f };
     yaw_control.feedforward.inertia_kg_m2 = 0.0f;
+    yaw_control.feedforward.breakaway_pos_nm = 0.0f;
+    yaw_control.feedforward.breakaway_neg_nm = 0.0f; /* 本用例只核对前馈与限幅路径。 */
     YawInput input = {
         .enabled = true, .vision = true, .received = true, .last_update_ms = 100U,
         .target_rate_rad_s = 4.0f, .target_accel_rad_s2 = 20.0f, .joint_rate_rad_s = 0.1f,

@@ -14,14 +14,14 @@ const YawPidDefaults yaw_pid_defaults = {
         /* 2026-12-19 第 1 轮辨识（10.5 Hz notch + 角度环 kp 0.16）通过超调与高频衰减验收；
          * 第 2 轮：保持 notch 与角度环 kp=0.16，速度环 kp 0.90 -> 1.05 提升阻尼与带宽。 */
         .angle = { .kp = 0.16f, .ki = 0.001f, .limit_integral = 500.0f, .limit_output = 100.0f },
-        .rate  = { .kp = 1.05f, .ki = 0.0f, .limit_integral = 1000.0f, .limit_output = 2.0f },
+        /* 2026-12-25 手动外环参数保留，内环 Kp 适度提高以增加摩擦负载下的阻尼与跟随刚性。 */
+        .rate  = { .kp = 1.40f, .ki = 0.0f, .limit_integral = 0.0f, .limit_output = 2.5f },
     },
     .vision = {
-        .angle = { .kp = 0.40f, .kd = 0.0f, .limit_output = 100.0f },
-        /* 2026-12-18 视觉换向速度跟随试调：先提高内环比例增益，外环和力矩限幅保持。 */
-        /* 2026-12-23 按同步规格保持速度环 Ki=0，动态滞后由主机速度前馈补偿。 */
-        .rate = { .kp = 1.40f, .ki = 0.0f, .limit_integral = 4.0f, .limit_output = 3.0f },
-
+        /* 2026-12-25 实车 sysid ζ=0.362、超调 20.4%、3.2Hz 谐振峰：外环 kp 略降并用 kd 补速度阻尼。 */
+        .angle = { .kp = 0.35f, .ki = 0.0f, .kd = 3.0f, .limit_integral = 400.0f, .limit_output = 100.0f },
+        /* 2026-12-25 速度环 Ki 保持 0，提高内环 Kp 与力矩上限以增加阻尼、压低超调和摩擦掉速。 */
+        .rate = { .kp = 2.50f, .ki = 0.0f, .limit_integral = 0.0f, .limit_output = 3.5f },
     },
 };
 

@@ -103,6 +103,8 @@ typedef struct
     {
         float vision_rate_gain; /* 视觉角速度前馈增益，0 关闭，1 按原值叠加。 */
         float inertia_kg_m2; /* 手动与视觉共用的等效惯量，kg·m²。 */
+        float breakaway_pos_nm; /* 正向库仑/起步摩擦补偿幅值，N·m，默认 +0.173。 */
+        float breakaway_neg_nm; /* 反向库仑/起步摩擦补偿幅值，N·m（带符号），默认 -0.134。 */
     } feedforward;
     struct
     {
